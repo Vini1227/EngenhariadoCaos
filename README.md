@@ -25,7 +25,7 @@ Vamos baixar o projeto para a sua máquina e garantir nosso **Estado Estável**.
 2. Baixe o laboratório do nosso repositório rodando o comando:
 
    ```bash
-   git clone [SEU-LINK-DO-GITHUB-AQUI]
+   git clone https://github.com/Vini1227/EngenhariadoCaos.git
    ```
 
 3. Navegue até a pasta da aplicação da Netflix:
