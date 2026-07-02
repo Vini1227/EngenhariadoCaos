@@ -1,0 +1,13 @@
+version: '3'
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+  api:
+    image: nginx:alpine
+    container_name: server_api
+    ports:
+      - "8080:80"

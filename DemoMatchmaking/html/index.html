@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matchmaking - Chaos Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: white; }
+        h1, .bebas { font-family: 'Bebas Neue', cursive; letter-spacing: 2px; }
+        .glitch { animation: glitch 0.2s linear infinite; }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-center relative overflow-hidden">
+
+    <!-- Painel de Monitoramento -->
+<div class="fixed top-4 left-4 z-50 flex gap-2">
+    <div id="monitor-box" class="bg-black/80 border border-slate-600 p-3 rounded-lg backdrop-blur-md shadow-xl flex items-center gap-3">
+        <div id="status-light" class="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
+        <div>
+            <p class="text-[10px] text-slate-400 uppercase tracking-widest">Estado do Sistema</p>
+            <p id="status-text" class="text-sm font-bold text-green-400">OPERACIONAL</p>
+        </div>
+        <div class="h-8 w-[1px] bg-slate-700 mx-2"></div>
+        <div>
+            <p class="text-[10px] text-slate-400 uppercase tracking-widest">Latência</p>
+            <p id="latency-text" class="text-sm font-bold text-white">15ms</p>
+        </div>
+    </div>
+</div>
+
+    <div class="absolute inset-0 bg-gradient-to-b from-blue-900/20 to-slate-900 z-0"></div>
+    <div class="z-10 text-center w-full max-w-2xl p-8 rounded-xl bg-slate-800/50 border border-slate-700 shadow-2xl backdrop-blur-sm">
+        <h1 class="text-6xl text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-2">CS: CHAOS</h1>
+        <p class="text-slate-400 mb-8 uppercase tracking-widest text-sm">Status do Matchmaking</p>
+
+        <div id="status-box" class="bg-slate-900 p-6 rounded-lg border-l-4 border-green-500 transition-all duration-300">
+            <h2 id="status-text" class="bebas text-4xl text-green-400 mb-2">Buscando Partida...</h2>
+            <div class="flex justify-between items-center mt-4 text-sm font-semibold">
+                <span class="text-slate-400">Servidor: <span class="text-white">SA-EAST-1</span></span>
+                <span id="ping-text" class="text-green-400">Ping: 15ms</span>
+            </div>
+        </div>
+
+        <div class="w-full bg-slate-700 h-2 mt-8 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-green-500 h-full w-1/3 transition-all duration-1000"></div>
+        </div>
+    </div>
+
+    <script>
+        const statusBox = document.getElementById('status-box');
+        const statusText = document.getElementById('status-text');
+        const pingText = document.getElementById('ping-text');
+        const progressBar = document.getElementById('progress-bar');
+
+        async function monitorServer() {
+            const start = Date.now();
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 4000); 
+                const response = await fetch('http://localhost:8080/', { mode: 'no-cors', cache: "no-store", signal: controller.signal });
+                clearTimeout(timeoutId);
+                const ping = Date.now() - start;
+                
+                if (ping > 2000) {
+                    statusBox.className = "bg-slate-900 p-6 rounded-lg border-l-4 border-yellow-500 glitch transition-all duration-300";
+                    statusText.className = "bebas text-4xl text-yellow-500 mb-2";
+                    statusText.innerText = "ALERTA: REDE CONGESTIONADA";
+                    pingText.className = "text-yellow-500";
+                    pingText.innerText = `Ping: ${ping}ms`;
+                    progressBar.className = "bg-yellow-500 h-full w-2/3 transition-all duration-1000";
+                } else {
+                    statusBox.className = "bg-slate-900 p-6 rounded-lg border-l-4 border-green-500 transition-all duration-300";
+                    statusText.className = "bebas text-4xl text-green-400 mb-2";
+                    statusText.innerText = "Buscando Partida...";
+                    pingText.className = "text-green-400";
+                    pingText.innerText = `Ping: ${ping + Math.floor(Math.random() * 10)}ms`;
+                    progressBar.className = "bg-green-500 h-full w-full transition-all duration-1000";
+                    setTimeout(() => progressBar.style.width = '10%', 1000);
+                }
+            } catch (error) {
+                statusBox.className = "bg-slate-900 p-6 rounded-lg border-l-4 border-red-500 transition-all duration-300";
+                statusText.className = "bebas text-4xl text-red-500 mb-2";
+                statusText.innerText = "CONEXÃO PERDIDA. ROTEANDO PARA BACKUP...";
+                pingText.className = "text-red-500";
+                pingText.innerText = "Ping: FAIL";
+                progressBar.className = "bg-red-500 h-full w-full transition-all duration-1000";
+            }
+        }
+        setInterval(monitorServer, 2000);
+    </script>
+
+    <script>
+    function updateMonitor(isDown, latency) {
+        const light = document.getElementById('status-light');
+        const text = document.getElementById('status-text');
+        const lat = document.getElementById('latency-text');
+        
+        lat.innerText = latency + "ms";
+
+        if (isDown) {
+            light.className = "w-4 h-4 rounded-full bg-red-500 animate-ping";
+            text.innerText = "SOB ATAQUE";
+            text.className = "text-sm font-bold text-red-500";
+        } else if (latency > 500) {
+            light.className = "w-4 h-4 rounded-full bg-yellow-500 animate-pulse";
+            text.innerText = "CONGESTIONADO";
+            text.className = "text-sm font-bold text-yellow-500";
+        } else {
+            light.className = "w-4 h-4 rounded-full bg-green-500 animate-pulse";
+            text.innerText = "OPERACIONAL";
+            text.className = "text-sm font-bold text-green-400";
+        }
+    }
+
+    // Simulação de telemetria: a cada 2 segundos, ele checa o servidor
+    setInterval(async () => {
+        try {
+            const start = Date.now();
+            await fetch('http://localhost:8080/', { mode: 'no-cors' });
+            const ping = Date.now() - start;
+            updateMonitor(false, ping);
+        } catch (e) {
+            updateMonitor(true, "FAIL");
+        }
+    }, 2000);
+</script>
+
+
+</body>
+</html>

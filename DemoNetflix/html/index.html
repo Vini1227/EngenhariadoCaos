@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix - Laboratório de Caos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #141414;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .movie-card {
+            transition: transform 0.3s;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border-left-color: #E50914;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <div class="fixed top-20 left-6 z-50 flex gap-2">
+        <div id="monitor-box"
+            class="bg-black/80 border border-slate-600 p-3 rounded-lg backdrop-blur-md shadow-xl flex items-center gap-3">
+            <div id="status-light" class="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
+            <div>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest">Estado do Sistema</p>
+                <p id="status-text" class="text-sm font-bold text-green-400">OPERACIONAL</p>
+            </div>
+            <div class="h-8 w-[1px] bg-slate-700 mx-2"></div>
+            <div>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest">Latência</p>
+                <p id="latency-text" class="text-sm font-bold text-white">15ms</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="flex items-center justify-between p-6 bg-gradient-to-b from-black to-transparent absolute w-full z-50">
+        <h1 class="text-red-600 text-4xl font-black tracking-tighter">NETFLIX</h1>
+        <div class="flex gap-4">
+            <div id="status-video"
+                class="px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Vídeo: OK
+            </div>
+            <div id="status-rec"
+                class="px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Recomendação: OK
+            </div>
+        </div>
+    </nav>
+
+    <header
+        class="relative h-[60vh] flex items-center justify-center bg-gray-900 overflow-hidden border-b border-gray-800">
+        <div id="video-bg" class="absolute inset-0 opacity-50 transition-all duration-700"
+            style="background: url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop') center/cover;">
+        </div>
+        <div class="z-10 flex flex-col items-center">
+            <div id="buffering-icon" class="spinner hidden mb-4"></div>
+            <div id="quality-badge"
+                class="px-4 py-1 bg-black/80 border border-gray-600 rounded text-sm font-bold tracking-widest transition-colors duration-300">
+                QUALIDADE: <span class="text-green-400">4K ULTRA HD</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-12 py-8 z-20 relative">
+        <h3 id="section-title" class="text-2xl font-bold mb-4">Recomendados para Você</h3>
+        <div id="movie-row" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+    </main>
+
+    <script>
+
+        const filmesRecomendados = [
+            { titulo: "Mr. Robot", img: "/images/robot.jpg", cor: "#1e3a8a", tag: "Match 98%" },
+            { titulo: "Black Mirror", img: "/images/mirror.jpg", cor: "#1f2937", tag: "Match 92%" },
+            { titulo: "Silicon Valley", img: "/images/valley.jpg", cor: "#14532d", tag: "Match 95%" },
+            { titulo: "Matrix", img: "/images/matrix.jpg", cor: "#064e3b", tag: "Match 85%" },
+            { titulo: "Dark", img: "/images/dark.jpg", cor: "#334155", tag: "Match 90%" },
+            // --- Novos Filmes Adicionados ---
+            { titulo: "Blade Runner", img: "/images/bladerunner.jpg", cor: "#7c2d12", tag: "Match 88%" },
+            { titulo: "Ex Machina", img: "/images/exmachina.jpg", cor: "#831843", tag: "Match 94%" },
+            { titulo: "Inception", img: "/images/inception.jpg", cor: "#1e3a8a", tag: "Match 97%" },
+            { titulo: "Snowden", img: "/images/snowden.jpg", cor: "#0f172a", tag: "Match 82%" },
+            { titulo: "The Social Network", img: "/images/social.jpg", cor: "#065f46", tag: "Match 89%" }
+        ];
+
+
+        const filmesFallback = [
+            { titulo: "Top 1", img: "/images/fallback-1.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 2", img: "/images/fallback-2.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 3", img: "/images/fallback-3.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 4", img: "/images/fallback-4.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 5", img: "/images/fallback-5.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 6", img: "/images/fallback-6.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 7", img: "/images/fallback-7.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 8", img: "/images/fallback-8.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 9", img: "/images/fallback-9.jpg", cor: "#7f1d1d", tag: "Brasil" },
+            { titulo: "Top 10", img: "/images/fallback-10.jpg", cor: "#7f1d1d", tag: "Brasil" }
+        ];
+
+        const movieRow = document.getElementById('movie-row');
+        const sectionTitle = document.getElementById('section-title');
+        const statusVideo = document.getElementById('status-video');
+        const statusRec = document.getElementById('status-rec');
+        const bufferingIcon = document.getElementById('buffering-icon');
+        const qualityBadge = document.getElementById('quality-badge');
+        const videoBg = document.getElementById('video-bg');
+
+       function renderMovies(movies) {
+            movieRow.innerHTML = movies.map(m => `
+                <div class="movie-card relative aspect-[2/3] rounded bg-gray-900 overflow-hidden shadow-lg transition-transform duration-300 hover:scale-110 hover:z-50 cursor-pointer border border-gray-800/40" style="background-image: url('${m.img}'); background-size: cover; background-position: center; background-color: ${m.cor};">
+                    
+                    <div class="absolute top-2 left-2 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-bold text-green-400 z-10 backdrop-blur-md uppercase drop-shadow-lg">${m.tag}</div>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 z-0">
+                        <span class="font-bold text-lg text-center px-2 text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">${m.titulo}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderMovies(filmesRecomendados);
+
+        function updateMonitor(isDown, latency, customText) {
+            const light = document.getElementById('status-light');
+            const text = document.getElementById('status-text');
+            const lat = document.getElementById('latency-text');
+
+            lat.innerText = (typeof latency === 'number') ? latency + "ms" : latency;
+            text.innerText = customText;
+
+            if (isDown) {
+                light.className = "w-4 h-4 rounded-full bg-red-500 animate-ping";
+                text.className = "text-sm font-bold text-red-500";
+            } else if (customText === "CONGESTIONADO") {
+                light.className = "w-4 h-4 rounded-full bg-yellow-500 animate-pulse";
+                text.className = "text-sm font-bold text-yellow-500";
+            } else {
+                light.className = "w-4 h-4 rounded-full bg-green-500 animate-pulse";
+                text.className = "text-sm font-bold text-green-400";
+            }
+        }
+
+        let isRecDead = false;
+
+        async function monitorSystem() {
+            let pingVideo = 0;
+            let videoLento = false;
+            try {
+                const startV = Date.now();
+                await fetch('http://localhost:8081/?cb=' + startV, { mode: 'no-cors' });
+                pingVideo = Date.now() - startV;
+                if (pingVideo > 800) videoLento = true;
+            } catch (e) {
+                videoLento = true;
+                pingVideo = "FAIL";
+            }
+
+            
+           // Atualiza UI de Vídeo
+            if (videoLento) {
+                statusVideo.className = "px-2 py-1 bg-yellow-900/50 text-yellow-400 border border-yellow-500 rounded text-xs font-bold";
+                statusVideo.innerHTML = "API Vídeo: LENTA";
+                bufferingIcon.classList.remove('hidden');
+                qualityBadge.innerHTML = 'QUALIDADE: <span class="text-yellow-400">SD (Conexão Lenta)</span>';
+                videoBg.classList.add('blur-sm', 'grayscale');
+                
+                movieRow.classList.add('blur-[2px]', 'saturate-50', 'contrast-75');
+            } else {
+                statusVideo.className = "px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2";
+                statusVideo.innerHTML = '<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Vídeo: OK';
+                bufferingIcon.classList.add('hidden');
+                qualityBadge.innerHTML = 'QUALIDADE: <span class="text-green-400">4K ULTRA HD</span>';
+                videoBg.classList.remove('blur-sm', 'grayscale');
+                movieRow.classList.remove('blur-[2px]', 'saturate-50', 'contrast-75');
+            }
+
+            
+            if (!isRecDead) {
+                try {
+                    const startR = Date.now();
+                    const controllerR = new AbortController();
+                    const timeoutR = setTimeout(() => controllerR.abort(), 2000);
+                    await fetch('http://localhost:8080/?cb=' + startR, { mode: 'no-cors', signal: controllerR.signal });
+                    clearTimeout(timeoutR);
+                } catch (error) {
+                    isRecDead = true;
+                    statusRec.className = "px-2 py-1 bg-red-900/50 text-red-500 border border-red-500 rounded text-xs font-bold";
+                    statusRec.innerHTML = "API Recomendação: OFFLINE";
+                    sectionTitle.innerHTML = 'Top 10 Global <span class="text-xs font-normal text-red-400 bg-red-900/30 border border-red-500 px-2 py-1 rounded ml-2">Fallback Ativado</span>';
+                    renderMovies(filmesFallback);
+                }
+            }
+
+            // 3. Atualiza o Painel Global no topo esquerdo
+            if (isRecDead) {
+                updateMonitor(true, "FAIL", "SOB ATAQUE");
+            } else if (videoLento) {
+                updateMonitor(false, pingVideo, "CONGESTIONADO");
+            } else {
+                updateMonitor(false, pingVideo, "OPERACIONAL");
+            }
+        }
+
+        // Roda o monitor unificado a cada 2 segundos e meio
+        setInterval(monitorSystem, 2500);
+    </script>
+</body>
+
+</html>

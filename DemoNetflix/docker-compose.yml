@@ -1,0 +1,22 @@
+version: '3'
+services:
+  netflix_frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+      
+  api_video:
+    image: nginx:alpine
+    container_name: api_video
+    ports:
+      - "8081:80"
+    # A MÁGICA AQUI: Instala o 'iproute2' (que contém o tc) e depois liga o servidor
+    command: /bin/sh -c "apk add --no-cache iproute2 && nginx -g 'daemon off;'"
+
+  motor_recomendacao:
+    image: nginx:alpine
+    container_name: motor_recomendacao
+    ports:
+      - "8080:80"
