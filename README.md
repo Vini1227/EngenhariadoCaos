@@ -31,7 +31,7 @@ Vamos baixar o projeto para a sua máquina e garantir nosso **Estado Estável**.
 3. Navegue até a pasta da aplicação da Netflix:
 
    ```bash
-   cd LaboratorioCaos/DemoNetflix
+   cd EngenhariadoCaos/DemoNetflix
    ```
 
 4. Suba a infraestrutura completa rodando o comando mágico:
