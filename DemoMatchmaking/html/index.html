@@ -22,7 +22,6 @@
 </head>
 <body class="h-screen flex flex-col items-center justify-center relative overflow-hidden">
 
-    <!-- Painel de Monitoramento -->
 <div class="fixed top-4 left-4 z-50 flex gap-2">
     <div id="monitor-box" class="bg-black/80 border border-slate-600 p-3 rounded-lg backdrop-blur-md shadow-xl flex items-center gap-3">
         <div id="status-light" class="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
@@ -122,7 +121,6 @@
         }
     }
 
-    // Simulação de telemetria: a cada 2 segundos, ele checa o servidor
     setInterval(async () => {
         try {
             const start = Date.now();

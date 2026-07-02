@@ -105,7 +105,6 @@
             { titulo: "Silicon Valley", img: "/images/valley.jpg", cor: "#14532d", tag: "Match 95%" },
             { titulo: "Matrix", img: "/images/matrix.jpg", cor: "#064e3b", tag: "Match 85%" },
             { titulo: "Dark", img: "/images/dark.jpg", cor: "#334155", tag: "Match 90%" },
-            // --- Novos Filmes Adicionados ---
             { titulo: "Blade Runner", img: "/images/bladerunner.jpg", cor: "#7c2d12", tag: "Match 88%" },
             { titulo: "Ex Machina", img: "/images/exmachina.jpg", cor: "#831843", tag: "Match 94%" },
             { titulo: "Inception", img: "/images/inception.jpg", cor: "#1e3a8a", tag: "Match 97%" },
@@ -185,7 +184,6 @@
             }
 
             
-           // Atualiza UI de Vídeo
             if (videoLento) {
                 statusVideo.className = "px-2 py-1 bg-yellow-900/50 text-yellow-400 border border-yellow-500 rounded text-xs font-bold";
                 statusVideo.innerHTML = "API Vídeo: LENTA";
@@ -220,7 +218,6 @@
                 }
             }
 
-            // 3. Atualiza o Painel Global no topo esquerdo
             if (isRecDead) {
                 updateMonitor(true, "FAIL", "SOB ATAQUE");
             } else if (videoLento) {
@@ -229,8 +226,8 @@
                 updateMonitor(false, pingVideo, "OPERACIONAL");
             }
         }
-
-        // Roda o monitor unificado a cada 2 segundos e meio
+        monitorSystem();
+        
         setInterval(monitorSystem, 2500);
     </script>
 </body>
