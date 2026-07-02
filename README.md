@@ -61,8 +61,7 @@ Este ataque simula um congestionamento severo na rede da API de Vídeo (3 segund
 **O Comando:**
 
 ```bash
-docker run -it --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  gaiaadm/pumba netem --duration 30s delay --time 3000 api_video
+docker run -it --rm -v /var/run/docker.sock:/var/run/docker.sock gaiaadm/pumba netem --duration 30s delay --time 3000 api_video
 ```
 
 **A Missão Visual:**
@@ -75,8 +74,7 @@ Este ataque simula a queima total de um servidor. Nós vamos assassinar o **Moto
 **O Comando:**
 
 ```bash
-docker run -it --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  gaiaadm/pumba kill --signal SIGKILL motor_recomendacao
+docker run -it --rm -v /var/run/docker.sock:/var/run/docker.sock gaiaadm/pumba kill --signal SIGKILL motor_recomendacao
 ```
 
 **A Missão Visual:**
