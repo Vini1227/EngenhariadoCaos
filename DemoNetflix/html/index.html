@@ -6,51 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Netflix - Laboratório de Caos</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #141414;
-            color: white;
-            overflow-x: hidden;
-        }
-
-        .movie-card {
-            transition: transform 0.3s;
-        }
-
-        .movie-card:hover {
-            transform: scale(1.05);
-        }
-
-        .spinner {
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            border-left-color: #E50914;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #141414; color: white; overflow-x: hidden; }
+        .movie-card { transition: transform 0.3s; }
+        .movie-card:hover { transform: scale(1.05); }
+        .spinner { border: 4px solid rgba(255, 255, 255, 0.1); width: 40px; height: 40px; border-radius: 50%; border-left-color: #E50914; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 
 <body>
-
-    
-    <div class="fixed top-20 left-6 z-50 flex gap-2">
-        <div id="monitor-box"
-            class="bg-black/80 border border-slate-600 p-3 rounded-lg backdrop-blur-md shadow-xl flex items-center gap-3">
+    <div class="fixed top-24 left-8 z-50 flex gap-2">
+        <div id="monitor-box" class="bg-black/80 border border-slate-600 p-3 rounded-lg backdrop-blur-md shadow-xl flex items-center gap-3">
             <div id="status-light" class="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
             <div>
                 <p class="text-[10px] text-slate-400 uppercase tracking-widest">Estado do Sistema</p>
@@ -64,41 +32,44 @@
         </div>
     </div>
 
-    <nav class="flex items-center justify-between p-6 bg-gradient-to-b from-black to-transparent absolute w-full z-50">
-        <h1 class="text-red-600 text-4xl font-black tracking-tighter">NETFLIX</h1>
+    <nav class="absolute top-0 w-full flex items-center justify-between p-8 bg-gradient-to-b from-black/90 to-transparent z-50">
+        <h1 class="text-red-600 text-5xl font-black tracking-tighter drop-shadow-lg">NETFLIX</h1>
         <div class="flex gap-4">
-            <div id="status-video"
-                class="px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2">
+            <div id="status-video" class="px-3 py-1.5 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2 backdrop-blur-sm">
                 <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Vídeo: OK
             </div>
-            <div id="status-rec"
-                class="px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2">
+            <div id="status-rec" class="px-3 py-1.5 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2 backdrop-blur-sm">
                 <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Recomendação: OK
             </div>
         </div>
     </nav>
 
-    <header
-        class="relative h-[60vh] flex items-center justify-center bg-gray-900 overflow-hidden border-b border-gray-800">
-        <div id="video-bg" class="absolute inset-0 opacity-50 transition-all duration-700"
-            style="background: url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop') center/cover;">
-        </div>
-        <div class="z-10 flex flex-col items-center">
+    <header class="relative w-full h-[75vh] bg-[#141414] overflow-hidden border-b border-gray-800">
+        
+        <video id="netflix-player" autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-[1000ms]">
+            <source src="https://media.w3.org/2010/05/sintel/trailer.mp4" type="video/mp4">
+        </video>
+        
+        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-[#141414] z-10 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#141414]/90 via-black/20 to-transparent z-10 pointer-events-none"></div>
+
+        <div class="absolute bottom-16 left-12 z-20">
             <div id="buffering-icon" class="spinner hidden mb-4"></div>
-            <div id="quality-badge"
-                class="px-4 py-1 bg-black/80 border border-gray-600 rounded text-sm font-bold tracking-widest transition-colors duration-300">
-                QUALIDADE: <span class="text-green-400">4K ULTRA HD</span>
+            <h2 class="text-6xl font-black text-white drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] mb-4 uppercase tracking-wide">A Jornada</h2>
+            <div class="flex gap-3 items-center">
+                <span class="px-3 py-1 bg-red-600 text-white text-[12px] font-bold rounded shadow-lg">TOP 1 Hoje</span>
+                <span id="video-quality-tag" class="px-3 py-1 bg-black/60 border border-gray-500 text-green-400 text-[12px] font-bold rounded backdrop-blur transition-colors">4K ULTRA HD</span>
             </div>
+            <p class="text-gray-300 mt-4 max-w-lg text-lg drop-shadow-md">Acompanhe esta aventura épica em altíssima qualidade, sem travamentos.</p>
         </div>
     </header>
 
-    <main class="px-12 py-8 z-20 relative">
-        <h3 id="section-title" class="text-2xl font-bold mb-4">Recomendados para Você</h3>
-        <div id="movie-row" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+    <main class="px-12 py-8 z-20 relative -mt-8">
+        <h3 id="section-title" class="text-2xl font-bold mb-4 drop-shadow-md">Recomendados para Você</h3>
+        <div id="movie-row" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
     </main>
 
     <script>
-
         const filmesRecomendados = [
             { titulo: "Mr. Robot", img: "/images/robot.jpg", cor: "#1e3a8a", tag: "Match 98%" },
             { titulo: "Black Mirror", img: "/images/mirror.jpg", cor: "#1f2937", tag: "Match 92%" },
@@ -111,7 +82,6 @@
             { titulo: "Snowden", img: "/images/snowden.jpg", cor: "#0f172a", tag: "Match 82%" },
             { titulo: "The Social Network", img: "/images/social.jpg", cor: "#065f46", tag: "Match 89%" }
         ];
-
 
         const filmesFallback = [
             { titulo: "Top 1", img: "/images/fallback-1.jpg", cor: "#7f1d1d", tag: "Brasil" },
@@ -131,15 +101,13 @@
         const statusVideo = document.getElementById('status-video');
         const statusRec = document.getElementById('status-rec');
         const bufferingIcon = document.getElementById('buffering-icon');
-        const qualityBadge = document.getElementById('quality-badge');
-        const videoBg = document.getElementById('video-bg');
+        const qualityTag = document.getElementById('video-quality-tag'); 
+        const videoElement = document.getElementById('netflix-player');
 
-       function renderMovies(movies) {
+        function renderMovies(movies) {
             movieRow.innerHTML = movies.map(m => `
                 <div class="movie-card relative aspect-[2/3] rounded bg-gray-900 overflow-hidden shadow-lg transition-transform duration-300 hover:scale-110 hover:z-50 cursor-pointer border border-gray-800/40" style="background-image: url('${m.img}'); background-size: cover; background-position: center; background-color: ${m.cor};">
-                    
                     <div class="absolute top-2 left-2 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-bold text-green-400 z-10 backdrop-blur-md uppercase drop-shadow-lg">${m.tag}</div>
-                    
                     <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 z-0">
                         <span class="font-bold text-lg text-center px-2 text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">${m.titulo}</span>
                     </div>
@@ -183,25 +151,39 @@
                 pingVideo = "FAIL";
             }
 
-            
             if (videoLento) {
-                statusVideo.className = "px-2 py-1 bg-yellow-900/50 text-yellow-400 border border-yellow-500 rounded text-xs font-bold";
+                statusVideo.className = "px-3 py-1.5 bg-yellow-900/50 text-yellow-400 border border-yellow-500 rounded text-xs font-bold backdrop-blur-sm";
                 statusVideo.innerHTML = "API Vídeo: LENTA";
-                bufferingIcon.classList.remove('hidden');
-                qualityBadge.innerHTML = 'QUALIDADE: <span class="text-yellow-400">SD (Conexão Lenta)</span>';
-                videoBg.classList.add('blur-sm', 'grayscale');
-                
-                movieRow.classList.add('blur-[2px]', 'saturate-50', 'contrast-75');
+                if(bufferingIcon) bufferingIcon.classList.remove('hidden');
+                movieRow.classList.add('blur-[3px]', 'saturate-50', 'contrast-75');
+
+                // O CAOS ESTÉTICO: Fica pixelado, com contraste estourado e embaçado
+                if(videoElement) {
+                    videoElement.style.filter = 'blur(4px) contrast(200%) saturate(30%) brightness(80%)';
+                    videoElement.style.transform = 'scale(1.02)';
+                }
+                if(qualityTag) {
+                    qualityTag.innerHTML = 'SD 240p';
+                    qualityTag.className = 'px-3 py-1 bg-black/80 border border-red-500 text-red-500 text-[12px] font-bold rounded backdrop-blur animate-pulse';
+                }
+
             } else {
-                statusVideo.className = "px-2 py-1 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2";
+                statusVideo.className = "px-3 py-1.5 bg-green-900/50 text-green-400 border border-green-500 rounded text-xs font-bold flex items-center gap-2 backdrop-blur-sm";
                 statusVideo.innerHTML = '<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div> API Vídeo: OK';
-                bufferingIcon.classList.add('hidden');
-                qualityBadge.innerHTML = 'QUALIDADE: <span class="text-green-400">4K ULTRA HD</span>';
-                videoBg.classList.remove('blur-sm', 'grayscale');
-                movieRow.classList.remove('blur-[2px]', 'saturate-50', 'contrast-75');
+                if(bufferingIcon) bufferingIcon.classList.add('hidden');
+                movieRow.classList.remove('blur-[3px]', 'saturate-50', 'contrast-75');
+
+                // RESTAURAÇÃO: HD cristalino
+                if(videoElement) {
+                    videoElement.style.filter = 'none';
+                    videoElement.style.transform = 'scale(1)';
+                }
+                if(qualityTag) {
+                    qualityTag.innerHTML = '4K ULTRA HD';
+                    qualityTag.className = 'px-3 py-1 bg-black/60 border border-gray-500 text-green-400 text-[12px] font-bold rounded backdrop-blur transition-colors';
+                }
             }
 
-            
             if (!isRecDead) {
                 try {
                     const startR = Date.now();
@@ -211,7 +193,7 @@
                     clearTimeout(timeoutR);
                 } catch (error) {
                     isRecDead = true;
-                    statusRec.className = "px-2 py-1 bg-red-900/50 text-red-500 border border-red-500 rounded text-xs font-bold";
+                    statusRec.className = "px-3 py-1.5 bg-red-900/50 text-red-500 border border-red-500 rounded text-xs font-bold backdrop-blur-sm";
                     statusRec.innerHTML = "API Recomendação: OFFLINE";
                     sectionTitle.innerHTML = 'Top 10 Global <span class="text-xs font-normal text-red-400 bg-red-900/30 border border-red-500 px-2 py-1 rounded ml-2">Fallback Ativado</span>';
                     renderMovies(filmesFallback);
@@ -226,10 +208,9 @@
                 updateMonitor(false, pingVideo, "OPERACIONAL");
             }
         }
+
         monitorSystem();
-        
         setInterval(monitorSystem, 2500);
     </script>
 </body>
-
 </html>
